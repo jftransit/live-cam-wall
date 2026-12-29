@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LIVE CAM WALL — NYC, Beaches, Zoos, Trains &amp; Space</title>
+<meta name="description" content="A wall of real live cameras: New York City streets, beaches, zoos and aquariums, trains, and the International Space Station. Tap a cam to watch it big.">
+<meta name="theme-color" content="#07090f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Live Cam Wall">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2307090f'/%3E%3Ccircle cx='50' cy='50' r='18' fill='%23ff2d2d'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07090f;--panel:#10141f;--panel2:#161c2b;--line:#232c42;--text:#f2f5fb;--muted:#9aa7c2;--red:#ff2d2d;--gold:#ffc233;--accent:#35c4ff}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1200px 500px at 50% -120px,#1a2440 0%,var(--bg) 60%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:20;background:rgba(7,9,15,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.topbar{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.04em;font-size:clamp(22px,4.5vw,34px)}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,45,45,.7);animation:pulse 1.6s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,45,45,0)}100%{box-shadow:0 0 0 0 rgba(255,45,45,0)}}
+.logo span{color:var(--red)}
+.tagline{color:var(--muted);font-size:14px;width:100%}
+.clock{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.clock b{font-size:clamp(18px,3.5vw,26px);display:block}
+.clock small{color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+main{max-width:1280px;margin:0 auto;padding:16px}
+#featured{display:none;margin-bottom:20px}
+#featured.open{display:block}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:16/9;width:100%}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.stage:fullscreen{border-radius:0}
+.nowbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.nowbar h2{font-size:clamp(19px,3.5vw,28px);margin-right:auto}
+.nowbar .sub{color:var(--muted);font-size:14px;width:100%}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;min-height:46px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;min-height:46px}
+.chip.active{background:var(--gold);border-color:var(--gold);color:#141414}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;color:inherit;font:inherit;padding:0;width:100%;transition:border-color .15s,transform .15s}
+.tile:hover,.tile:focus-visible{border-color:var(--accent);outline:none;transform:translateY(-2px)}
+.tile.playing{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.thumb{position:relative;aspect-ratio:16/9;background:#000}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:12px;font-weight:900;letter-spacing:.1em;padding:4px 9px;border-radius:6px;display:flex;align-items:center;gap:6px}
+.badge i{width:7px;height:7px;border-radius:50%;background:#fff;display:block}
+.cat{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.play span{width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;padding-left:4px}
+.meta{padding:13px 15px 15px}
+.meta h3{font-size:18px;line-height:1.25}
+.meta p{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.4}
+.meta .hours{color:var(--gold);font-weight:700}
+footer{max-width:1280px;margin:0 auto;padding:8px 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+.empty{display:none;color:var(--muted);text-align:center;padding:40px 0;font-size:16px}
+@media(max-width:640px){
+  main{padding:12px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .meta{padding:10px 11px 12px}
+  .meta h3{font-size:15px}
+  .meta p{font-size:12.5px}
+  .play span{width:44px;height:44px;font-size:17px}
+  .clock small{display:none}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="logo"><span class="dot" aria-hidden="true"></span>LIVE&nbsp;<span>CAM WALL</span></div>
+    <div class="clock"><b id="clock">--:--:--</b><small>New York time</small></div>
+    <p class="tagline">Real live cameras — NYC streets, beaches, zoos, trains &amp; space. Tap any cam to watch it big.</p>
+  </div>
+</header>
+<main>
+  <section id="featured" aria-live="polite">
+    <div class="stage" id="stage"></div>
+    <div class="nowbar">
+      <h2 id="nowTitle"></h2>
+      <button class="btn" id="soundBtn" type="button">🔊 Sound on</button>
+      <button class="btn" id="fsBtn" type="button">⛶ Full screen</button>
+      <button class="btn primary" id="closeBtn" type="button">✕ Close</button>
+      <p class="sub" id="nowSub"></p>
+    </div>
+  </section>
+
+  <nav class="chips" id="chips" aria-label="Camera categories"></nav>
+  <section class="grid" id="grid"></section>
+  <p class="empty" id="empty">No cameras in this category right now.</p>
+</main>
+<footer>
+  <p>Every feed belongs to its owner (named on each tile) and plays through the official YouTube player — nothing is recorded, copied or re-streamed here. Cameras can pause, move or go offline at the owner's end; if one shows an error, pick another and check back later. Some animal cams run daytime hours only and may show a resting view or replay overnight. The space station feed goes dark on the night side of Earth — that's normal, sunrise comes around every 90 minutes.</p>
+  <p style="margin-top:8px">Tip: add this page to your home screen for a one-tap cam wall.</p>
+</footer>
+<script>
+var CAMS=[
+ // NYC Streets
+ {id:"KHy_n-EMWY8",name:"Times Square Crossroads",loc:"Broadway & 42nd St, Manhattan",cat:"NYC Streets",owner:"EarthCam"},
+ {id:"tErYxn2UM5Y",name:"Brooklyn Bridge",loc:"East River, New York City",cat:"NYC Streets",owner:"EarthCam"},
+ {id:"o5Ie_LpZ9uk",name:"Statue of Liberty & Harbor",loc:"New York Harbor, from Brooklyn",cat:"NYC Streets",owner:"EarthCam"},
+ {id:"H67j7H-7QD0",name:"Coney Island Boardwalk",loc:"Luna Park, Brooklyn",cat:"NYC Streets",owner:"EarthCam"},
+ // Beaches
+ {id:"YN_hKunSIg0",name:"Waikiki Beach",loc:"Honolulu, Hawaii",cat:"Beaches",owner:"Ozolio Live for Waikiki Beach Marriott"},
+ {id:"v97JpT3ZA0w",name:"Santa Monica Beach & Pier",loc:"Santa Monica, California",cat:"Beaches",owner:"explore.org"},
+ {id:"rxBBRLWF0mM",name:"Clearwater Beach",loc:"Clearwater Beach, Florida",cat:"Beaches",owner:"Frenchy's"},
+ // Zoos & Animals
+ {id:"eQ_foBERmzA",name:"Jelly Cam — Sea Nettles",loc:"Monterey Bay Aquarium, California",cat:"Zoos & Animals",owner:"Monterey Bay Aquarium",hours:"Live 7 AM–7 PM PT"},
+ {id:"abbR-Ttd-cA",name:"Sea Otter Cam",loc:"Monterey Bay Aquarium, California",cat:"Zoos & Animals",owner:"Monterey Bay Aquarium",hours:"Live 7 AM–7 PM PT"},
+ {id:"DtKB7dLOBk8",name:"Whale Sharks — Ocean Voyager",loc:"Georgia Aquarium, Atlanta",cat:"Zoos & Animals",owner:"Georgia Aquarium via Ozolio"},
+ {id:"GGIE1E-kaMQ",name:"Decorah Bald Eagles",loc:"Decorah, Iowa",cat:"Zoos & Animals",owner:"explore.org / Raptor Resource Project"},
+ // Trains
+ {id:"Dv2XxhsWqWY",name:"Amtrak & Metro-North — SoNo Tower",loc:"South Norwalk, Connecticut",cat:"Trains",owner:"Virtual Railfan"},
+ {id:"9uAn-VdurrE",name:"Acela at 150 MPH — Davisville",loc:"Davisville, Rhode Island",cat:"Trains",owner:"Virtual Railfan"},
+ {id:"BDb_sSL-K5k",name:"Porter Junction — 110+ Trains a Day",loc:"Chesterton, Indiana",cat:"Trains",owner:"Virtual Railfan"},
+ // Space
+ {id:"uwXgcTc8oY8",name:"Earth from the Space Station (HD)",loc:"International Space Station, in orbit",cat:"Space",owner:"NASA"},
+ {id:"zY-ep8L9KGQ",name:"Live Video from the Space Station",loc:"International Space Station, in orbit",cat:"Space",owner:"NASA"},
+ {id:"Jm8wRjD3xVA",name:"Kennedy Space Center Launch Pads",loc:"Merritt Island, Florida",cat:"Space",owner:"NASASpaceflight"}
+];
+var CATS=["All","NYC Streets","Beaches","Zoos & Animals","Trains","Space"];
+var grid=document.getElementById("grid"),chips=document.getElementById("chips"),
+    featured=document.getElementById("featured"),stage=document.getElementById("stage"),
+    nowTitle=document.getElementById("nowTitle"),nowSub=document.getElementById("nowSub"),
+    soundBtn=document.getElementById("soundBtn"),empty=document.getElementById("empty");
+var current=null,muted=true;
+
+CATS.forEach(function(c,i){
+  var b=document.createElement("button");
+  b.type="button";b.className="chip"+(i===0?" active":"");b.textContent=c;
+  b.onclick=function(){
+    chips.querySelectorAll(".chip").forEach(function(x){x.classList.remove("active")});
+    b.classList.add("active");render(c);
+  };
+  chips.appendChild(b);
+});
+
+function render(cat){
+  grid.innerHTML="";var shown=0;
+  CAMS.forEach(function(cam){
+    if(cat!=="All"&&cam.cat!==cat)return;
+    shown++;
+    var t=document.createElement("button");
+    t.type="button";t.className="tile"+(current===cam?" playing":"");
+    t.setAttribute("aria-label","Watch "+cam.name+" live");
+    t.innerHTML='<div class="thumb"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+cam.id+'/hqdefault.jpg">'
+      +'<span class="badge"><i></i>LIVE</span><span class="cat">'+cam.cat+'</span>'
+      +'<span class="play"><span>▶</span></span></div>'
+      +'<div class="meta"><h3>'+cam.name+'</h3><p>'+cam.loc+' · '+cam.owner+'</p>'
+      +(cam.hours?'<p class="hours">'+cam.hours+'</p>':'')+'</div>';
+    t.onclick=function(){play(cam)};
+    grid.appendChild(t);
+  });
+  empty.style.display=shown?"none":"block";
+}
+
+function play(cam){
+  current=cam;muted=true;soundBtn.textContent="🔊 Sound on";
+  stage.innerHTML='<iframe title="'+cam.name+' live camera" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/'+cam.id+'?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1"></iframe>';
+  nowTitle.textContent=cam.name;
+  nowSub.textContent=cam.loc+" · Feed by "+cam.owner+(cam.hours?" · "+cam.hours:"")+" · Starts muted — tap Sound on for audio.";
+  featured.classList.add("open");
+  document.querySelectorAll(".tile").forEach(function(t){t.classList.remove("playing")});
+  render(chips.querySelector(".chip.active").textContent);
+  featured.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function ytCommand(func,args){
+  var f=stage.querySelector("iframe");
+  if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:args||[]}),"https://www.youtube-nocookie.com");
+}
+soundBtn.onclick=function(){
+  if(!current)return;
+  muted=!muted;
+  ytCommand(muted?"mute":"unMute");
+  if(!muted){ytCommand("setVolume",[100]);ytCommand("playVideo");}
+  soundBtn.textContent=muted?"🔊 Sound on":"🔇 Mute";
+};
+document.getElementById("fsBtn").onclick=function(){
+  var el=stage;
+  if(el.requestFullscreen)el.requestFullscreen();
+  else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+  else{var f=stage.querySelector("iframe");if(f&&f.webkitEnterFullscreen)f.webkitEnterFullscreen();}
+};
+document.getElementById("closeBtn").onclick=function(){
+  current=null;stage.innerHTML="";featured.classList.remove("open");
+  render(chips.querySelector(".chip.active").textContent);
+};
+function tick(){
+  document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit",second:"2-digit"});
+}
+tick();setInterval(tick,1000);
+render("All");
+</script>
+</body>
+</html>
